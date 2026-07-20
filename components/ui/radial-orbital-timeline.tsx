@@ -300,46 +300,7 @@ export default function RadialOrbitalTimeline({
                           ></div>
                         </div>
                       </div>
-                      {(item.liveUrl || item.githubUrl) && (
-                        <div className="mt-4 pt-3 border-t border-gray-200 dark:border-white/10">
-                          <div className="flex items-center mb-2">
-                            <ExternalLink size={10} className="text-gray-600 dark:text-white/70 mr-1" />
-                            <h4 className="text-xs uppercase tracking-wider font-medium text-gray-600 dark:text-white/70">
-                              Project Links
-                            </h4>
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-                            {item.liveUrl && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                className="flex items-center h-7 px-3 py-0 text-xs border-blue-300 dark:border-blue-400/30 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/40 text-blue-700 dark:text-blue-300 hover:text-blue-900 dark:hover:text-blue-200 transition-all"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  window.open(item.liveUrl, '_blank');
-                                }}
-                              >
-                                <ExternalLink size={10} className="mr-1" />
-                                Live Demo
-                              </Button>
-                            )}
-                            {item.githubUrl && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                className="flex items-center h-7 px-3 py-0 text-xs border-gray-400 dark:border-gray-500/30 bg-gray-50 dark:bg-gray-800/20 hover:bg-gray-100 dark:hover:bg-gray-800/40 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-200 transition-all"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  window.open(item.githubUrl, '_blank');
-                                }}
-                              >
-                                <Github size={10} className="mr-1" />
-                                Source Code
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-                      )}
+
 
                     </CardContent>
                   </Card>

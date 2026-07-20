@@ -1,49 +1,35 @@
 'use client'
 
-import React, { Suspense, lazy } from 'react'
-
-// Lazy load the heavy 3D component
-const ChromeGridCore = lazy(() => import('./chrome-grid-core'))
+import React from 'react'
 
 interface ChromeGridProps {
   isVisible?: boolean
 }
 
 export function ChromeGrid({ isVisible = true }: ChromeGridProps) {
-  return (
-    <div className="h-full w-full bg-black relative z-0">
-      {isVisible ? (
-        <Suspense fallback={<ChromeGridFallback />}>
-          <ChromeGridCore />
-        </Suspense>
-      ) : (
-        <ChromeGridFallback />
-      )}
-    </div>
-  )
-}
+  if (!isVisible) {
+    return <div className="h-full w-full bg-black relative z-0" />
+  }
 
-function ChromeGridFallback() {
   return (
-    <div className="h-full w-full bg-black relative z-0 flex items-center justify-center">
-      {/* Lightweight CSS-only grid pattern */}
-      <div className="absolute inset-0 opacity-20">
+    <div className="h-full w-full bg-black relative z-0 flex items-center justify-center overflow-hidden">
+      {/* Grid pattern background */}
+      <div className="absolute inset-0 opacity-25">
         <div 
           className="w-full h-full"
           style={{
             backgroundImage: `
-              linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)
+              linear-gradient(rgba(255,255,255,0.15) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(255,255,255,0.15) 1px, transparent 1px)
             `,
-            backgroundSize: '40px 40px'
+            backgroundSize: '50px 50px'
           }}
         />
       </div>
       
-      {/* Loading indicator */}
-      <div className="text-white/30 text-sm animate-pulse">
-        Initializing 3D Environment...
-      </div>
+      {/* Subtle perspective radial gradient overlays */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black pointer-events-none" />
     </div>
   )
 }

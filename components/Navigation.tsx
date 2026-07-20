@@ -15,6 +15,7 @@ const navItems = [
 export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [activeSection, setActiveSection] = useState('home')
   const { theme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
 
@@ -26,6 +27,32 @@ export default function Navigation() {
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
+
+  useEffect(() => {
+    if (!mounted) return
+
+    const sectionIds = navItems.map((item) => item.href.replace('#', ''))
+
+    const handleScrollSpy = () => {
+      const scrollPosition = window.scrollY + 200 // Offset for top fixed navbar
+
+      for (let i = sectionIds.length - 1; i >= 0; i--) {
+        const section = document.getElementById(sectionIds[i])
+        if (section) {
+          const sectionTop = section.offsetTop
+          if (scrollPosition >= sectionTop) {
+            setActiveSection(sectionIds[i])
+            break
+          }
+        }
+      }
+    }
+
+    window.addEventListener('scroll', handleScrollSpy, { passive: true })
+    handleScrollSpy()
+
+    return () => window.removeEventListener('scroll', handleScrollSpy)
+  }, [mounted])
 
   if (!mounted) return null
 
@@ -58,15 +85,26 @@ export default function Navigation() {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-8">
-            {navItems.map((item) => (
-              <a
-                key={item.name}
-                href={item.href}
-                className="text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
-              >
-                {item.name}
-              </a>
-            ))}
+            {navItems.map((item) => {
+              const id = item.href.replace('#', '')
+              const isActive = activeSection === id
+              return (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  className={`relative py-1 text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'text-primary-600 dark:text-primary-400 font-semibold'
+                      : 'text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400'
+                  }`}
+                >
+                  {item.name}
+                  {isActive && (
+                    <span className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-primary-600 via-purple-600 to-pink-600 rounded-full transition-all duration-300" />
+                  )}
+                </a>
+              )
+            })}
             <button
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               className="p-2 rounded-lg bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
@@ -100,16 +138,24 @@ export default function Navigation() {
       {isOpen && (
         <div className="md:hidden bg-white dark:bg-gray-900 border-t border-gray-300 dark:border-gray-800">
           <div className="px-2 pt-2 pb-3 space-y-1">
-            {navItems.map((item) => (
-              <a
-                key={item.name}
-                href={item.href}
-                className="block px-3 py-2 rounded-md text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
-                onClick={() => setIsOpen(false)}
-              >
-                {item.name}
-              </a>
-            ))}
+            {navItems.map((item) => {
+              const id = item.href.replace('#', '')
+              const isActive = activeSection === id
+              return (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
+                    isActive
+                      ? 'bg-primary-50 dark:bg-gray-800 text-primary-600 dark:text-primary-400 font-semibold border-l-4 border-primary-600'
+                      : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+                  }`}
+                  onClick={() => setIsOpen(false)}
+                >
+                  {item.name}
+                </a>
+              )
+            })}
           </div>
         </div>
       )}
