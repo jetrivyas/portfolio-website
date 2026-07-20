@@ -13,12 +13,12 @@ export default function ChromeGridCore() {
     const width = container.clientWidth || window.innerWidth
     const height = container.clientHeight || window.innerHeight
 
-    // Scene, Camera, Renderer
+    // Scene setup with atmospheric dark fog
     const scene = new THREE.Scene()
-    scene.fog = new THREE.FogExp2(0x000000, 0.05)
+    scene.fog = new THREE.FogExp2(0x050714, 0.04)
 
-    const camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 1000)
-    camera.position.set(0, -6, 8)
+    const camera = new THREE.PerspectiveCamera(55, width / height, 0.1, 1000)
+    camera.position.set(0, -6.5, 7.5)
     camera.lookAt(0, 0, 0)
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
@@ -26,69 +26,91 @@ export default function ChromeGridCore() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     container.appendChild(renderer.domElement)
 
-    // Keypad Grid Matrix
-    const rows = 10
-    const cols = 16
-    const keyWidth = 0.9
-    const keyHeight = 0.9
-    const keyDepth = 0.3
-    const spacing = 1.1
+    // Keypad Grid Matrix parameters
+    const rows = 12
+    const cols = 18
+    const keyWidth = 0.85
+    const keyHeight = 0.85
+    const keyDepth = 0.35
+    const spacing = 1.05
 
     const keyGroup = new THREE.Group()
-    const keys: THREE.Mesh[] = []
+    const keys: { mesh: THREE.Mesh; line: THREE.LineSegments; col: number; row: number; origX: number; origY: number }[] = []
     const geometry = new THREE.BoxGeometry(keyWidth, keyHeight, keyDepth)
 
-    // Base Keypad Material (Chrome / Dark Metallic)
-    const material = new THREE.MeshStandardMaterial({
-      color: 0x111827,
-      metalness: 0.85,
-      roughness: 0.15,
-      wireframe: false,
+    // Sleek Dark Chrome Metallic Material
+    const baseMaterial = new THREE.MeshStandardMaterial({
+      color: 0x0f172a,
+      metalness: 0.9,
+      roughness: 0.12,
     })
 
-    // Key Edges / Wireframe Material for Tech Vibe
+    // Glowing Neon Edge Material
     const edgeMaterial = new THREE.LineBasicMaterial({
-      color: 0x6366f1,
+      color: 0x818cf8,
       transparent: true,
-      opacity: 0.4,
+      opacity: 0.6,
     })
+
+    const edgesGeometry = new THREE.EdgesGeometry(geometry)
 
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        const keyMesh = new THREE.Mesh(geometry, material)
+        const mesh = new THREE.Mesh(geometry, baseMaterial)
         const posX = (c - cols / 2 + 0.5) * spacing
         const posY = (r - rows / 2 + 0.5) * spacing
-        keyMesh.position.set(posX, posY, 0)
+        mesh.position.set(posX, posY, 0)
 
-        // Add wireframe outlines for keypads
-        const edges = new THREE.EdgesGeometry(geometry)
-        const line = new THREE.LineSegments(edges, edgeMaterial)
-        keyMesh.add(line)
+        // Neon outline
+        const line = new THREE.LineSegments(edgesGeometry, edgeMaterial)
+        mesh.add(line)
 
-        keyGroup.add(keyMesh)
-        keys.push(keyMesh)
+        keyGroup.add(mesh)
+        keys.push({ mesh, line, col: c, row: r, origX: posX, origY: posY })
       }
     }
 
     scene.add(keyGroup)
 
-    // Lights
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6)
+    // Floating 3D Particles
+    const particleCount = 120
+    const particleGeo = new THREE.BufferGeometry()
+    const particlePos = new Float32Array(particleCount * 3)
+
+    for (let i = 0; i < particleCount * 3; i += 3) {
+      particlePos[i] = (Math.random() - 0.5) * 30
+      particlePos[i + 1] = (Math.random() - 0.5) * 30
+      particlePos[i + 2] = Math.random() * 10 - 2
+    }
+
+    particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePos, 3))
+    const particleMat = new THREE.PointsMaterial({
+      size: 0.08,
+      color: 0xa855f7,
+      transparent: true,
+      opacity: 0.7,
+    })
+
+    const particles = new THREE.Points(particleGeo, particleMat)
+    scene.add(particles)
+
+    // Dynamic Colored Lighting System
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.4)
     scene.add(ambientLight)
 
-    const purpleLight = new THREE.PointLight(0x8b5cf6, 4, 25)
-    purpleLight.position.set(-8, 5, 5)
+    const purpleLight = new THREE.PointLight(0x9333ea, 5, 30)
+    purpleLight.position.set(-10, 8, 6)
     scene.add(purpleLight)
 
-    const cyanLight = new THREE.PointLight(0x06b6d4, 4, 25)
-    cyanLight.position.set(8, -5, 5)
+    const cyanLight = new THREE.PointLight(0x06b6d4, 5, 30)
+    cyanLight.position.set(10, -8, 6)
     scene.add(cyanLight)
 
-    const pinkLight = new THREE.PointLight(0xec4899, 3, 20)
-    pinkLight.position.set(0, 0, 6)
+    const pinkLight = new THREE.PointLight(0xf43f5e, 4, 25)
+    pinkLight.position.set(0, 4, 8)
     scene.add(pinkLight)
 
-    // Mouse Interaction
+    // Mouse Interaction setup
     let mouseX = 0
     let mouseY = 0
     let targetX = 0
@@ -122,22 +144,38 @@ export default function ChromeGridCore() {
 
       const time = clock.getElapsedTime()
 
-      // Smooth mouse follow
-      targetX += (mouseX - targetX) * 0.05
-      targetY += (mouseY - targetY) * 0.05
+      // Smooth camera tilt follow mouse
+      targetX += (mouseX - targetX) * 0.06
+      targetY += (mouseY - targetY) * 0.06
 
-      keyGroup.rotation.x = -0.4 + targetY * 0.15
-      keyGroup.rotation.y = targetX * 0.2
+      keyGroup.rotation.x = -0.35 + targetY * 0.2
+      keyGroup.rotation.y = targetX * 0.25
 
-      // Wave animation across the keypad grid
-      keys.forEach((key, index) => {
-        const col = index % cols
-        const row = Math.floor(index / cols)
-        const dist = Math.sqrt(
-          Math.pow(col - cols / 2, 2) + Math.pow(row - rows / 2, 2)
+      // Orbiting lights
+      purpleLight.position.x = Math.sin(time * 0.7) * 12
+      purpleLight.position.y = Math.cos(time * 0.5) * 8
+      cyanLight.position.x = -Math.sin(time * 0.6) * 12
+      cyanLight.position.y = -Math.cos(time * 0.8) * 8
+
+      // Rotate background particle stars slowly
+      particles.rotation.z = time * 0.02
+
+      // Interactive 3D Ripple Wave calculation for keycaps
+      const mouseWorldX = targetX * 8
+      const mouseWorldY = -targetY * 6
+
+      keys.forEach(({ mesh, origX, origY }) => {
+        // Base ambient wave
+        const distFromCenter = Math.sqrt(origX * origX + origY * origY)
+        const baseWave = Math.sin(time * 2.2 - distFromCenter * 0.4) * 0.2
+
+        // Interactive mouse proximity wave
+        const distFromMouse = Math.sqrt(
+          Math.pow(origX - mouseWorldX, 2) + Math.pow(origY - mouseWorldY, 2)
         )
-        const wave = Math.sin(time * 2.5 - dist * 0.5) * 0.25
-        key.position.z = wave
+        const mouseEffect = Math.max(0, 1 - distFromMouse / 4.5) * 0.6 * Math.sin(time * 6 - distFromMouse * 1.5)
+
+        mesh.position.z = baseWave + mouseEffect
       })
 
       renderer.render(scene, camera)
@@ -154,8 +192,11 @@ export default function ChromeGridCore() {
         container.removeChild(renderer.domElement)
       }
       geometry.dispose()
-      material.dispose()
+      edgesGeometry.dispose()
+      baseMaterial.dispose()
       edgeMaterial.dispose()
+      particleGeo.dispose()
+      particleMat.dispose()
     }
   }, [])
 
