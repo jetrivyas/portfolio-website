@@ -144,7 +144,7 @@ export default function Contact() {
               <div className="group">
                 <button
                   onClick={() => setShowResumeOptions(!showResumeOptions)}
-                  className="w-full relative overflow-hidden px-6 py-4 bg-gradient-to-r from-primary-600 via-purple-600 to-pink-600 text-white rounded-lg hover:shadow-2xl hover:scale-105 transition-all duration-300 font-medium flex items-center justify-center gap-2 w-3/5"
+                  className="w-full sm:w-64 relative overflow-hidden px-6 py-4 bg-gradient-to-r from-primary-600 via-purple-600 to-pink-600 text-white rounded-lg hover:shadow-2xl hover:scale-105 transition-all duration-300 font-medium flex items-center justify-center gap-2"
                 >
                   <div className="absolute inset-0 bg-gradient-to-r from-white/20 via-transparent to-transparent animate-pulse"></div>
                   <FileText className="h-5 w-5" />

@@ -40,12 +40,25 @@ export default function RadialOrbitalTimeline({
     y: 0,
   });
   const [activeNodeId, setActiveNodeId] = useState<number | null>(null);
+  const [radius, setRadius] = useState<number>(200);
   const containerRef = useRef<HTMLDivElement>(null);
   const orbitRef = useRef<HTMLDivElement>(null);
   const nodeRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
   useEffect(() => {
     setMounted(true);
+    const handleResize = () => {
+      if (window.innerWidth < 640) {
+        setRadius(120);
+      } else if (window.innerWidth < 768) {
+        setRadius(160);
+      } else {
+        setRadius(200);
+      }
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   const handleContainerClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -116,7 +129,6 @@ export default function RadialOrbitalTimeline({
 
   const calculateNodePosition = (index: number, total: number) => {
     const angle = ((index / total) * 360 + rotationAngle) % 360;
-    const radius = 200;
     const radian = (angle * Math.PI) / 180;
     const x = radius * Math.cos(radian) + centerOffset.x;
     const y = radius * Math.sin(radian) + centerOffset.y;
@@ -155,9 +167,9 @@ export default function RadialOrbitalTimeline({
 
   if (!mounted) {
     return (
-      <div className="w-full h-screen flex flex-col items-center justify-center overflow-hidden bg-white dark:bg-black">
+      <div className="w-full min-h-[500px] h-[70vh] sm:h-screen flex flex-col items-center justify-center overflow-hidden bg-white dark:bg-black">
         <div className="relative w-full max-w-4xl h-full flex items-center justify-center">
-          <div className="absolute w-96 h-96 rounded-full border-2 border-gray-300 dark:border-white/20" />
+          <div className="absolute w-56 h-56 sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-full border-2 border-gray-300 dark:border-white/20" />
         </div>
       </div>
     );
@@ -165,7 +177,7 @@ export default function RadialOrbitalTimeline({
 
   return (
     <div
-      className="w-full h-screen flex flex-col items-center justify-center overflow-hidden bg-white dark:bg-black"
+      className="w-full min-h-[500px] h-[70vh] sm:h-screen flex flex-col items-center justify-center overflow-hidden bg-white dark:bg-black"
       ref={containerRef}
       onClick={handleContainerClick}
     >
@@ -178,16 +190,16 @@ export default function RadialOrbitalTimeline({
             transform: `translate(${centerOffset.x}px, ${centerOffset.y}px)`,
           }}
         >
-          <div className="absolute w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 via-blue-500 to-teal-500 animate-pulse flex items-center justify-center z-10">
-            <div className="absolute w-20 h-20 rounded-full border border-gray-300/40 dark:border-white/20 animate-ping opacity-70"></div>
+          <div className="absolute w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-purple-500 via-blue-500 to-teal-500 animate-pulse flex items-center justify-center z-10">
+            <div className="absolute w-16 h-16 sm:w-20 sm:h-20 rounded-full border border-gray-300/40 dark:border-white/20 animate-ping opacity-70"></div>
             <div
-              className="absolute w-24 h-24 rounded-full border border-gray-300/30 dark:border-white/10 animate-ping opacity-50"
+              className="absolute w-20 h-20 sm:w-24 sm:h-24 rounded-full border border-gray-300/30 dark:border-white/10 animate-ping opacity-50"
               style={{ animationDelay: "0.5s" }}
             ></div>
-            <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-white/80 backdrop-blur-md"></div>
+            <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-gray-100 dark:bg-white/80 backdrop-blur-md"></div>
           </div>
 
-          <div className="absolute w-96 h-96 rounded-full border border-gray-300/30 dark:border-white/10"></div>
+          <div className="absolute w-56 h-56 sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-full border border-gray-300/30 dark:border-white/10"></div>
 
           {timelineData.map((item, index) => {
             const position = calculateNodePosition(index, timelineData.length);
